@@ -116,7 +116,12 @@
           "@id": "#grant-grid4earth2"
         }
       ],
-      "creditText": "Reuses the data builders of the BMD Single Access Point prototype (A. Fouilloux, FAIR2Adapt-funded, EC grant 101188256), vendored in pipeline/builders/."
+      "creditText": "Reuses the data builders of the BMD Single Access Point prototype (A. Fouilloux, FAIR2Adapt-funded, EC grant 101188256), vendored in pipeline/builders/.",
+      "identifier": [
+        "https://doi.org/10.5281/zenodo.24425881",
+        "swh:1:rev:21aebec87c21bd7c2d67d7b8044a38fe9df3c175;origin=https://github.com/annefou/natura2000-kras-site-evidence"
+      ],
+      "version": "0.1.0"
     },
     {
       "@id": "https://orcid.org/0000-0002-1784-2920",

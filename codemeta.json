@@ -75,5 +75,11 @@
     "zarr >=3",
     "snakemake"
   ],
-  "developmentStatus": "wip"
+  "developmentStatus": "wip",
+  "@id": "https://doi.org/10.5281/zenodo.24425880",
+  "identifier": [
+    "https://doi.org/10.5281/zenodo.24425880",
+    "https://doi.org/10.5281/zenodo.24425881",
+    "swh:1:rev:21aebec87c21bd7c2d67d7b8044a38fe9df3c175;origin=https://github.com/annefou/natura2000-kras-site-evidence"
+  ]
 }

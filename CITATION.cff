@@ -13,10 +13,10 @@ abstract: >-
 message: "If you use this software, please cite it as below."
 type: software
 authors:
-  - family-names: "Fouilloux"
-    given-names: "Anne"
-    orcid: "https://orcid.org/0000-0002-1784-2920"
-    affiliation: "LifeWatch ERIC"
+- family-names: "Fouilloux"
+  given-names: "Anne"
+  orcid: "https://orcid.org/0000-0002-1784-2920"
+  affiliation: "LifeWatch ERIC"
 # TODO after transfer to the GRID4EARTH organisation and then LifeWatch ERIC: update this URL.
 repository-code: "https://github.com/annefou/natura2000-kras-site-evidence"
 license: MIT
@@ -26,59 +26,70 @@ date-released: "2026-10-22"
 # .github/workflows/release-identifiers.yml — don't fill them in by hand.
 # No release has been made: none is planned before review.
 keywords:
-  - Natura 2000
-  - Habitats Directive
-  - grassland
-  - land use
-  - ecological succession
-  - Slovenia
-  - Kras
-  - LifeWatch
-  - HEALPix
-  - GRID4EARTH
-  - replication
-  - FORRT
-  - nanopublication
-  - Science-Live
+- Natura 2000
+- Habitats Directive
+- grassland
+- land use
+- ecological succession
+- Slovenia
+- Kras
+- LifeWatch
+- HEALPix
+- GRID4EARTH
+- replication
+- FORRT
+- nanopublication
+- Science-Live
 references:
-  - type: article
-    title: "Land-use dynamics and grassland succession challenges in the Natura 2000 site Kras: The socioeconomic perspective"
-    authors:
-      - family-names: "Davidović"
-        given-names: "Danijel"
-      - family-names: "Čuš"
-        given-names: "Jure"
-      - family-names: "Ivajnšič"
-        given-names: "Danijel"
-    year: "2026"
-    journal: "Acta geographica Slovenica"
-    volume: 66
-    issue: "1"
-    start: 61
-    end: 80
-    doi: "10.3986/AGS.14021"
-  - type: dataset
-    title: "GBIF Occurrence Download"
-    authors:
-      - name: "GBIF.org"
-    year: "2026"
-    doi: "10.15468/dl.5epzsz"
-  - type: software
-    title: "healpix-connector"
-    authors:
-      - family-names: "Fouilloux"
-        given-names: "Anne"
-    version: "0.1.0"
-    doi: "10.5281/zenodo.22904851"
-  - type: software
-    title: "BMD Single Access Point prototype (data builders reused in pipeline/builders/)"
-    authors:
-      - family-names: "Fouilloux"
-        given-names: "Anne"
-    url: "https://github.com/annefou/bmd-sap-prototype"
-    notes: "FAIR2Adapt-funded (European Commission grant 101188256)."
-  - type: database
-    title: "Evidenca dejanske rabe kmetijskih in gozdnih zemljišč (Land Use database, RABA), archive"
-    authors:
-      - name: "Ministry of Agriculture, Forestry and Food of the Republic of Slovenia (MKGP)"
-    url: "https://rkg.gov.si/arhiv/RABA/"
+- type: article
+  title: "Land-use dynamics and grassland succession challenges in the Natura 2000 site Kras: The socioeconomic perspective"
+  authors:
+  - family-names: "Davidović"
+    given-names: "Danijel"
+  - family-names: "Čuš"
+    given-names: "Jure"
+  - family-names: "Ivajnšič"
+    given-names: "Danijel"
+  year: "2026"
+  journal: "Acta geographica Slovenica"
+  volume: 66
+  issue: "1"
+  start: 61
+  end: 80
+  doi: "10.3986/AGS.14021"
+- type: dataset
+  title: "GBIF Occurrence Download"
+  authors:
+  - name: "GBIF.org"
+  year: "2026"
+  doi: "10.15468/dl.5epzsz"
+- type: software
+  title: "healpix-connector"
+  authors:
+  - family-names: "Fouilloux"
+    given-names: "Anne"
+  version: "0.1.0"
+  doi: "10.5281/zenodo.22904851"
+- type: software
+  title: "BMD Single Access Point prototype (data builders reused in pipeline/builders/)"
+  authors:
+  - family-names: "Fouilloux"
+    given-names: "Anne"
+  url: "https://github.com/annefou/bmd-sap-prototype"
+  notes: "FAIR2Adapt-funded (European Commission grant 101188256)."
+- type: database
+  title: "Evidenca dejanske rabe kmetijskih in gozdnih zemljišč (Land Use database, RABA), archive"
+  authors:
+  - name: "Ministry of Agriculture, Forestry and Food of the Republic of Slovenia (MKGP)"
+  url: "https://rkg.gov.si/arhiv/RABA/"
+doi: 10.5281/zenodo.24425880
+identifiers:
+- type: doi
+  value: 10.5281/zenodo.24425880
+  description: Concept DOI (resolves to the latest version) — cite the project
+- type: doi
+  value: 10.5281/zenodo.24425881
+  description: Version DOI for v0.1.0 — pins this exact release; cite this from nanopubs
+- type: swh
+  value: swh:1:rev:21aebec87c21bd7c2d67d7b8044a38fe9df3c175;origin=https://github.com/annefou/natura2000-kras-site-evidence
+  description: Software Heritage ID of the v0.1.0 source tree
