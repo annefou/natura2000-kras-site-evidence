@@ -4,7 +4,7 @@
   "chain_shape": "paper-rooted",
   "source": {
     "repository": "https://github.com/annefou/natura2000-kras-site-evidence",
-    "commit": "cf8004a49e26f7dda9beb7bc11a295dc4fca6b9c",
+    "commit": "1b679398e60f02aa2b943f2915765c28b53a2d61",
     "figure": "figures/main_result.png"
   },
   "steps": [
@@ -144,7 +144,8 @@
       "prefill": {
         "outcome": "kras-grassland-decline-replication-outcome",
         "label": "Grassland decline in Natura 2000 site Kras 2002-2024: replication with public Land Use database snapshots (pending)",
-        "date": "2026-10-22",
+        "repo": "https://doi.org/10.5281/zenodo.24425881",
+        "date": "«completion date: set when the outcome can be published»",
         "conclusion": "«PENDING: the replication numbers come from the national Land Use database (MKGP RABA). They are computed locally (results/local/validation.csv) and are NOT written here, because RABA-derived results are not published until MKGP gives written permission (raba.mkgp@gov.si). Fill in from the local run once permission is granted.»",
         "evidence": "«PENDING: the replication numbers come from the national Land Use database (MKGP RABA). They are computed locally (results/local/validation.csv) and are NOT written here, because RABA-derived results are not published until MKGP gives written permission (raba.mkgp@gov.si). Fill in from the local run once permission is granted.»\n\nPublic part (may be published): open EU-wide layers inside SAC SI3000276 detect far less change: CORINE change layers 7.4 ha lost from natural grasslands and pastures 2000-2018 (all pastures to mineral extraction, 2000-2006); HRL Grassland 2015-2018 gain and loss classes are labelled unverified by the product; CLC+ Backbone 2018 and 2021 are separate classifications (permanent herbaceous 11,203.1 and 11,273.4 ha). Source: results/summary.json.",
         "limitations": "Different study area from the paper (its ZRSVN polygon is not published), so absolute hectares are not comparable; shares and relative change are. RABA is updated from orthophoto interpretation on roughly a three-year cycle and its methodology changed over time (classes, minimum mapping unit, interpretation rules; RABA_Read_me.pdf), so part of any change between versions may be methodological; the paper says the same of its extreme values. The date of last change or review (D_OD) appears bulk-updated in recent versions and cannot show how current each area is. Not reviewed by an ecologist."
@@ -152,7 +153,8 @@
       "provenance": {
         "outcome": "nanopubs/drafts/05_outcome.md",
         "label": "nanopubs/drafts/05_outcome.md",
-        "date": "CITATION.cff",
+        "repo": "CITATION.cff",
+        "date": "nanopubs/drafts/05_outcome.md",
         "conclusion": "nanopubs/drafts/05_outcome.md",
         "evidence": "nanopubs/drafts/05_outcome.md",
         "limitations": "nanopubs/drafts/05_outcome.md"

@@ -19,6 +19,10 @@ project:
     - file: validation.md
     - file: nanopubs/README.md
 site:
+  # Keep pinned, and move it together with mystmd: an unpinned theme follows the
+  # latest release, and when that drops support for the locked mystmd,
+  # `myst build` hangs instead of failing.
+  template: https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/book-theme.zip
   title: "Natura 2000 site evidence — Kras (SI3000276)"
 # IMPORTANT: do NOT set base_url here — MyST silently ignores the key.
 # BASE_URL is set in .github/workflows/jupyter-book.yml as an env var on the

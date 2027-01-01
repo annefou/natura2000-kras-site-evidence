@@ -6,6 +6,10 @@
 
 > **DRAFT — not published.** Not reviewed by an ecologist or by the Slovenian Distributed Centre of LifeWatch (ZRC SAZU). Do not publish before review.
 
+> **What the headline number was computed on** (not published): the committed file with one row per date, site or record, or `none` and why. `pixi run build-chain-draft` stops without it.
+
+<!-- sample: none — whole-site comparison of three land-use snapshots (2002, 2012 and 2024) -->
+
 ## Field-by-field draft
 
 <!-- field: outcome -->

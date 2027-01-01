@@ -69,6 +69,7 @@ jobs:
           done
 
       - name: Build MyST site
+        timeout-minutes: 15   # a failed theme server hangs rather than exits
         if: steps.guard.outputs.ready == 'true'
         env:
           # MyST silently ignores `base_url` in myst.yml — only this env var
