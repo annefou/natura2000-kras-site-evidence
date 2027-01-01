@@ -229,6 +229,15 @@ def render(step_id: str, body: dict, draft_text: str) -> tuple[str, list[str], l
             # the vocabulary belongs to the template; keep the prose AND the
             # drafter's tick, redraw the list. The tick is a human choice
             # build_chain_draft reads — preserve it like a fenced value.
+            # If the draft already lists exactly the template's options, leave it
+            # alone: their order and place among the prose carry no meaning, and
+            # redrawing them turned CI red on a correctly filled draft.
+            listed = [m.group(1).strip() for ln in kept
+                      if (m := re.match(r"^- \[[ xX]\] (.+)$", ln))]
+            expected = [ln[len("- [ ] "):].strip() for ln in options_for(field)]
+            if sorted(listed) == sorted(expected):
+                out += _trim(kept)
+                continue
             ticked = {
                 _norm(m.group(1))
                 for ln in kept

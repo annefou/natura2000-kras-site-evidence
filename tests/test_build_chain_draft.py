@@ -278,6 +278,24 @@ def test_outcome_uses_version_doi_and_release_date(draft):
     assert out["date"] == "2026-06-26"
 
 
+def test_drafted_completion_date_wins_over_the_release_date(tmp_path, monkeypatch):
+    """The study finished in October; the software was released in November."""
+    monkeypatch.setattr(bcd, "RELEASE_DATE_USED", [])
+    root = _fixture_repo(tmp_path)
+    p = root / "nanopubs" / "drafts" / "05_outcome.md"
+
+    def build():
+        return _step(bcd.build_chain_draft(root, repository="x", commit="y",
+                                           resolve_wikidata=_mock_wikidata), "05_outcome")
+
+    assert build()["prefill"]["date"] == "2026-06-26"
+    assert bcd.RELEASE_DATE_USED == [("05_outcome", "2026-06-26")]   # said, not silent
+    p.write_text(OUTCOME.replace("{{RELEASE_DATE}}", "2026-05-01"))
+    out = build()
+    assert out["prefill"]["date"] == "2026-05-01"
+    assert out["provenance"]["date"].endswith("05_outcome.md")
+
+
 def test_placeholder_tokens_in_draft_fences_are_never_emitted(draft):
     # 05_outcome.md had {{ZENODO_VERSION_DOI}}/{{RELEASE_DATE}} in its fences.
     for s in draft["steps"]:
@@ -661,12 +679,54 @@ def test_only_the_aida_topic_is_concept_typed_in_the_real_templates():
 
 
 def test_untyped_field_resolves_to_the_first_hit(monkeypatch):
-    """No type declared -> existence only; the first search hit is used as-is."""
+    """No type declared -> no class required; the first usable hit is taken and
+    recorded, so the build can show an item nobody chose."""
+    monkeypatch.setattr(bcd, "SEARCHED", [])
     monkeypatch.setattr(bcd, "_wikidata_claims",
-                        lambda *a, **k: pytest.fail("must not type-check an untyped field"))
-    monkeypatch.setattr(bcd, "_wikidata_search",
-                        lambda label, limit, timeout: [{"id": "Q1", "label": "first"}])
+                        lambda *a, **k: pytest.fail("must not require a class here"))
+    monkeypatch.setattr(bcd, "_wikidata_instance_of", lambda qids, **k: {"Q1": {"Q5"}})
+    monkeypatch.setattr(bcd, "_wikidata_search", lambda label, limit, timeout: [
+        {"id": "Q1", "label": "first", "description": "what it is"}])
     assert bcd.resolve_wikidata("ecology")["uri"].endswith("Q1")
+    assert bcd.SEARCHED == [("ecology", "Q1", "first", "what it is")]
+
+
+def test_untyped_field_never_binds_a_surname(monkeypatch):
+    """Real failure: "flood" was resolved to the surname Flood."""
+    hits = [{"id": "Q16869970", "label": "Flood"}, {"id": "Q8068", "label": "flood"}]
+    monkeypatch.setattr(bcd, "_wikidata_search", lambda label, limit, timeout: hits[:limit])
+    monkeypatch.setattr(bcd, "_wikidata_instance_of", lambda qids, **k: {
+        "Q16869970": {"Q101352"}, "Q8068": {"Q8065"}})
+    assert bcd.resolve_wikidata("flood")["uri"].endswith("/Q8068")
+    del hits[1]
+    assert bcd.resolve_wikidata("flood") is None
+
+
+@pytest.mark.parametrize("busy", [
+    {"error": {"code": "cirrussearch-too-busy-error"}}, {"success": 1}])
+def test_a_busy_wikidata_is_retried_then_reported(monkeypatch, capsys, busy):
+    """HTTP 200 with no results in it used to read as "no such item"."""
+    import io
+    import urllib.request
+    monkeypatch.setattr(bcd, "WIKIDATA_WAIT", 0)
+    replies = []
+    monkeypatch.setattr(urllib.request, "urlopen",
+                        lambda req, timeout: io.BytesIO(json.dumps(replies.pop(0)).encode()))
+    replies[:] = [busy, {"search": [{"id": "Q199687"}], "success": 1}]
+    assert bcd._wikidata_search("remote sensing", 7, 5) == [{"id": "Q199687"}]
+    replies[:] = [busy] * bcd.WIKIDATA_ATTEMPTS
+    assert bcd._wikidata_search("remote sensing", 7, 5) == []
+    assert "not a missing item" in capsys.readouterr().err
+    replies[:] = [{"search": [], "success": 1}]          # a real no-match: one call, no alarm
+    assert bcd._wikidata_search("zzqxv", 7, 5) == []
+    assert capsys.readouterr().err == ""
+
+
+def test_untyped_field_is_empty_when_types_cannot_be_checked(monkeypatch):
+    monkeypatch.setattr(bcd, "_wikidata_search",
+                        lambda label, limit, timeout: [{"id": "Q16869970", "label": "Flood"}])
+    monkeypatch.setattr(bcd, "_wikidata_get", lambda params, timeout: None)
+    assert bcd.resolve_wikidata("flood") is None
 
 
 def test_concept_field_skips_non_classes_and_takes_the_first_class(monkeypatch):
@@ -862,3 +922,128 @@ def test_restricted_choice_is_also_found_under_the_template_label():
             "- [x] descriptive research question - (What are the characteristics of X?)\n")
     st = bcd.build_step("01_pico", spec, meta, {}, text, None)
     assert st["prefill"]["type"].endswith("DescriptiveResearchQuestion")
+
+
+# --- the sample behind the headline number ---
+
+def _steps(study: str, outcome: str) -> list[dict]:
+    return [{"step": "04_study", "prefill": {"methodology": study}},
+            {"step": "05_outcome", "prefill": {"conclusion": outcome}}]
+
+
+def _sample(root: Path, body: str) -> None:
+    (root / "results").mkdir()
+    (root / "results" / "sample.csv").write_text(body)
+
+
+NAMED = "<!-- sample: results/sample.csv -->"
+PAIRS = "date,site\n2019-08-10,a\n2017-06-01,a\n2018-01-27,b\n"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("September 2017 – August 2019", ("2017-09", "2019-08")),
+    ("Sep 2017-Aug 2019", ("2017-09", "2019-08")),
+    ("from 1 June 2017 to 10 August 2019", ("2017-06-01", "2019-08-10")),
+    ("between 2017-06 and 2019-08-10", ("2017-06", "2019-08-10")),
+    ("2017–2019", ("2017", "2019")),
+    ("June–August 2017", ("2017-06", "2017-08")),
+])
+def test_stated_periods_are_read_at_their_own_precision(text, expected):
+    assert [p[1:] for p in bcd.stated_periods(f"validated {text}, in full")] == [expected]
+
+
+@pytest.mark.parametrize("text", [
+    "https://example.org/2017-2019/x", "10.5281/zenodo.2017-2019", "1984/85–2016/17",
+    "kappa 0.864–0.913", "August 2019", "cells of 1000-2000 m",
+    "in 1987 and 2017", "April to 1969"])
+def test_stated_periods_ignores_what_is_not_a_period(text):
+    assert bcd.stated_periods(text) == []
+
+
+def test_sample_report_flags_a_period_the_data_contradicts(tmp_path):
+    _sample(tmp_path, PAIRS)
+    out = bcd.sample_report(tmp_path, _steps(
+        "Scenes from September 2017 – August 2019.", "3 pairs, 2017–2019."), NAMED)
+    assert "3 rows" in out[0] and "2017-06-01 to 2019-08-10" in out[0]
+    assert len(out) == 2
+    assert "04_study.methodology" in out[1] and "September 2017" in out[1]
+
+
+def test_sample_report_separates_likely_mistakes_from_other_periods(tmp_path):
+    _sample(tmp_path, PAIRS)
+    wrong = "September 2017 to August 2019"
+    out = bcd.sample_report(tmp_path, _steps(
+        f"Scenes from {wrong}.", f"3 pairs, {wrong}; the paper used 2015-2016."), NAMED)
+    assert len(out) == 3
+    assert "CHECK" in out[1] and "04_study.methodology, 05_outcome.conclusion" in out[1]
+    assert "CHECK" not in out[2] and "2015-2016" in out[2]
+
+
+def test_sample_report_is_quiet_when_the_draft_agrees(tmp_path):
+    _sample(tmp_path, PAIRS)
+    out = bcd.sample_report(tmp_path, _steps("", "3 pairs, June 2017 to August 2019."), NAMED)
+    assert len(out) == 1
+
+
+def test_sample_report_flags_a_missing_count(tmp_path):
+    _sample(tmp_path, PAIRS)
+    out = bcd.sample_report(tmp_path, _steps("", "37 pairs, 0.3 apart, 2017–2019."), NAMED)
+    assert any("never states 3" in line for line in out)
+
+
+@pytest.mark.parametrize("draft, why", [
+    ("# Outcome", "does not say"),
+    ("<!-- sample:  -->", "does not say"),
+    ("<!-- sample: none -->", "needs a reason"),
+    ("<!-- sample: none — -->", "needs a reason"),
+    ("<!-- sample: results/lost.csv -->", "does not exist"),
+])
+def test_a_drafted_outcome_must_say_what_it_was_computed_on(tmp_path, draft, why):
+    with pytest.raises(SystemExit, match=why):
+        bcd.sample_report(tmp_path, _steps("", "Confirmed."), draft)
+
+
+def test_none_with_a_reason_is_accepted(tmp_path):
+    out = bcd.sample_report(tmp_path, _steps("", "Confirmed, 1982–2016."),
+                            "<!-- sample: none — daily grid, every day 1982–2016 -->")
+    assert len(out) == 1 and "daily grid" in out[0]
+
+
+def test_sample_is_not_asked_for_before_drafting_or_after_publishing(tmp_path):
+    assert bcd.sample_report(tmp_path, _steps("2017–2019", ""), "") == []
+    steps = _steps("", "Confirmed.")
+    steps[1]["published_uri"] = "https://w3id.org/sciencelive/np/RAx"
+    assert bcd.sample_report(tmp_path, steps, "") == []
+
+
+def test_a_sample_git_ignores_stops_the_build(tmp_path):
+    import subprocess
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text("data/*\n")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "pairs.csv").write_text(PAIRS)
+    _sample(tmp_path, PAIRS)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+    steps = _steps("", "3 pairs, 2017–2019.")
+    with pytest.raises(SystemExit, match="not in git"):
+        bcd.sample_report(tmp_path, steps, "<!-- sample: data/pairs.csv -->")
+    assert len(bcd.sample_report(tmp_path, steps, NAMED)) == 1
+
+
+def test_a_stopped_build_writes_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(bcd, "build_chain_draft", lambda *a, **k: {
+        "steps": _steps("", "Confirmed."), "source": {}, "chain_shape": "x"})
+    with pytest.raises(SystemExit, match="does not say"):
+        bcd.main(["--repo-root", str(tmp_path), "-o", str(tmp_path / "out.json")])
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_the_shipped_outcome_skeleton_asks_for_the_sample():
+    text = (ROOT / "nanopubs" / "drafts" / "05_outcome.md").read_text()
+    assert len(bcd.SAMPLE_LINE_RE.findall(text)) == 1
+
+
+def test_sample_without_dates_is_only_counted(tmp_path):
+    _sample(tmp_path, "site_id\n2001\n2002\n")
+    assert bcd.read_sample(tmp_path / "results" / "sample.csv") == (2, None, None, None)
+    assert len(bcd.sample_report(tmp_path, _steps("2011–2015", "2 sites."), NAMED)) == 1
